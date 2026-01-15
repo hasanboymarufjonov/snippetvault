@@ -34,12 +34,14 @@ build-linux:
         curl
         wget
     - curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable
-    - source $HOME/.cargo/env
+    - export PATH="$HOME/.cargo/bin:$PATH"
+    - rustc --version
     - curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
     - apt-get install -y nodejs
     - npm install -g npm@latest
   script:
     - export TAURI_TRAY=ayatana
+    - export PATH="$HOME/.cargo/bin:$PATH"
     - npm ci
     - npm run tauri:build
   artifacts:
@@ -51,27 +53,39 @@ build-linux:
   only:
     - tags
 
-build-windows:
-  stage: build
-  image: mcr.microsoft.com/windows/servercore:ltsc2022
-  before_script:
-    - choco install nodejs rust -y
-    - refreshenv
-  script:
-    - npm ci
-    - npm run tauri:build
-  artifacts:
-    paths:
-      - src-tauri/target/release/bundle/msi/*.msi
-      - src-tauri/target/release/bundle/nsis/*.exe
-    expire_in: 30 days
-    name: "SnippetVault-Windows-$CI_COMMIT_TAG"
-  only:
-    - tags
+# Windows builds require a Windows runner (GitLab shared runners are Linux-based)
+# Option 1: Use a self-hosted Windows runner
+# Option 2: Use GitHub Actions for Windows
+# Option 3: Build Windows manually on a Windows machine
+#
+# Uncomment and configure if you have a Windows runner:
+#
+# build-windows:
+#   stage: build
+#   tags:
+#     - windows  # Your self-hosted Windows runner tag
+#   before_script:
+#     - choco install nodejs rust -y
+#     - refreshenv
+#   script:
+#     - npm ci
+#     - npm run tauri:build
+#   artifacts:
+#     paths:
+#       - src-tauri/target/release/bundle/msi/*.msi
+#       - src-tauri/target/release/bundle/nsis/*.exe
+#     expire_in: 30 days
+#     name: "SnippetVault-Windows-$CI_COMMIT_TAG"
+#   only:
+#     - tags
 
-# Note: macOS builds require a self-hosted runner or cloud Mac service
+# macOS builds require a self-hosted macOS runner
 # GitLab.com free tier doesn't include macOS runners
-# Uncomment and configure if you have a macOS runner available
+# Option 1: Use a self-hosted macOS runner
+# Option 2: Use GitHub Actions for macOS (recommended)
+# Option 3: Build macOS manually on a Mac
+#
+# Uncomment and configure if you have a macOS runner:
 #
 # build-macos:
 #   stage: build
@@ -80,7 +94,7 @@ build-windows:
 #   before_script:
 #     - brew install node
 #     - curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y
-#     - source $HOME/.cargo/env
+#     - export PATH="$HOME/.cargo/bin:$PATH"
 #   script:
 #     - npm ci
 #     - npm run tauri:build
